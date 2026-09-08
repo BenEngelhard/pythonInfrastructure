@@ -8,12 +8,12 @@ import infrastructure.Data_analysis.FileUtilities as fUtile
 import infrastructure.Data_analysis.CodeProfiler as Profiler
 
 class Video_Analyzer:
-    def __init__(self):
+    def __init__(self, regions, frame_rate=100):
         # Initialize the Vimba SDK and VideoAnalyzer
         self.video_file_loc=fUtile.get_file_path(0) + '_video.avi'
         self.video_writer = VideoWriter(output_file=self.video_file_loc)
-        self.cam = VimbaCameraController()
-        self.regions = self.define_regions()
+        self.cam = VimbaCameraController(frame_rate)
+        self.regions = regions
         self.trial_start_time = 0
         self.trial_end_time = None  # Initialize end time
 
@@ -26,18 +26,6 @@ class Video_Analyzer:
 
     def get_dropped_frames(self):
         return self.cam.get_dropped_frames()
-
-    def define_regions(self):
-        # Define the regions of interest (ROI) for each mouse and their specific zones
-        regions = {
-            'm1_c': [(485, 145), (515, 215)],  # Mouse 2 Cooperate Zone (Top Left)
-            'm1_cen': [(355, 290), (410, 335)],  # Mouse 2 Center Zone (Center Left)
-            'm1_d': [(485, 410), (515, 480)],  # Mouse 2 Defect Zone (Bottom Left)
-            'm2_c': [(540, 145), (570, 215)],  # Mouse 1 Cooperate Zone (Top Right)
-            'm2_cen': [(635, 290), (690, 335)],  # Mouse 1 Center Zone (Center Right)
-            'm2_d': [(540, 410), (570, 480)],  # Adjusted Mouse 1 Defect Zone (Bottom Right)
-        }
-        return regions
 
     def format_time(self,seconds):
         # Helper function to format seconds into H:M:S format

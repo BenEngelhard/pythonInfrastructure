@@ -1,11 +1,10 @@
 import tkinter as tk
-import time
+import traceback
 from tkinter import filedialog
 from tkinter import messagebox
-from Video_analyser_code.VideoAnalyser import Video_Analyzer
-import Data_analysis.FileUtilities as fUtile
-import Data_analysis.CodeProfiler as Profiler
-
+from infrastructure.Video_analyser_code.VideoAnalyser import Video_Analyzer
+import infrastructure.Data_analysis.FileUtilities as fUtile
+import infrastructure.Data_analysis.CodeProfiler as Profiler
 
 def browse_project_directory():
     global project_directory_var
@@ -32,7 +31,9 @@ def start_test():
     fUtile.set_mouse_pair_directory('m1', 'm2')
     fUtile.set_session_directory('session', '1')
 
-    video_analyzer = Video_Analyzer()
+    regions = fUtile.load_detection_regions()
+
+    video_analyzer = Video_Analyzer(regions, 100)
     video_analyzer.start_video()
     start_button.after(3, timer_event)
 
@@ -52,10 +53,11 @@ def process_frame():
 
         except Exception as e:
             print(f"Process frame raised an error event: {e}")
+            traceback.print_exc()
 
 def timer_event():
     process_frame()
-    start_button.after(10, timer_event)
+    start_button.after(1, timer_event)
 
 # Run the test (at module level)
 window = tk.Tk()
