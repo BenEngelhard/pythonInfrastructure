@@ -45,7 +45,6 @@ def process_frame():
     if stop_test_clicked:
         window.destroy()
     else:
-        Profiler.NewFrame()
         try:
             Profiler.EnterFunction('Process Single Frame')
             video_analyzer.process_single_frame()
@@ -56,7 +55,9 @@ def process_frame():
             traceback.print_exc()
 
 def timer_event():
+    Profiler.EnterMainLoop()
     process_frame()
+    Profiler.ExitMainLoop()
     start_button.after(1, timer_event)
 
 # Run the test (at module level)

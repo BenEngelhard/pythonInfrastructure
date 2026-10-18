@@ -5,6 +5,7 @@
 import time
 from infrastructure.ModuleConfiguration import __FRAME_RATE_ONLY
 
+AVERAGE_PERIOD = 20
 
 FunctionEntries = {}
 AveragePeriodStart = 0
@@ -38,7 +39,7 @@ def EnterMainLoop():
         print(f'Code Profiler Error. Main loop handling routine missing exit point')
 
     period = time.time() - AveragePeriodStart
-    if period > 20:
+    if period > AVERAGE_PERIOD:
         framerate = FrameCounter/period
         idleloops = IdleLoopsCounter/period
         print(f'Frame Rate= : {framerate:.2f}')
