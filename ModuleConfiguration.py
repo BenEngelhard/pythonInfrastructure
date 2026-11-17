@@ -2,3 +2,4 @@ __USE_VIDEO_SIM = False
 __USE_ARDUINO_SIM = False
 __FRAME_RATE_ONLY = True
 __USE_MOUSE_PAIR = True
+__RECOVER_USB_PORT = True
