@@ -1,8 +1,8 @@
 from Experiment_Launcher_code.ModuleConfiguration import __USE_ARDUINO_SIM
 if __USE_ARDUINO_SIM:
-    import Arduino_related_code.ArduinoDigitalSim as arduino
+    import infrastructure.Arduino_related_code.ArduinoDigitalSim as arduino
 else:
-    import Arduino_related_code.ArduinoDigital as arduino
+    import infrastructure.Arduino_related_code.ArduinoDigital as arduino
 
 ##### main
 opcode = -1

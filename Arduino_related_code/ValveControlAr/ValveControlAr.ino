@@ -27,19 +27,11 @@ void setup()
   pinMode(ONBOARD_LED, OUTPUT);
   
   // Close all vales
-  for (int i = 7; i <= 12; i++)
+  for (int i = 2; i <= 12; i++)
   {
     pinMode(i, OUTPUT);
-    digitalWrite(i, HIGH);
+    digitalWrite(i, LOW);
   }
-
-  //temp ben
-  //for (int i = 3; i <= 6; i++)
-  //{
-  //  pinMode(i, OUTPUT);
-  //  digitalWrite(i, HIGH);
-  //}
-  // end temp ben
 
   // Serial port initialization
   Serial.begin(baud_rate);
@@ -243,4 +235,3 @@ void twitch(int count)
     delay (200);
   }
 }
-
