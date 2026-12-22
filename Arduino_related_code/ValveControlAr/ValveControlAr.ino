@@ -2,6 +2,7 @@
 const int baud_rate = 9600;
 
 // Control constants 
+const int DIG_OUT_AFTER_RESET  = 0;         // at set up, init dig out to: if 0 LOW, otherwise HIGH
 const int ONBOARD_LED          = 13;        // digital out to drive the on board LED for heart bit
 const int SLOW_HEART_BIT_DELAY = 500;       // Delay time for slow rate heartbit 
 const int FAST_HEART_BIT_DELAY = 200;       // delay time for the fast rate heartbit
@@ -27,19 +28,14 @@ void setup()
   pinMode(ONBOARD_LED, OUTPUT);
   
   // Close all vales
-  for (int i = 7; i <= 12; i++)
+  for (int i = 2; i <= 12; i++)
   {
     pinMode(i, OUTPUT);
-    digitalWrite(i, HIGH);
+    if (DIG_OUT_AFTER_RESET == 0)
+      digitalWrite(i, LOW);
+    else
+      digitalWrite(i, HIGH);
   }
-
-  //temp ben
-  //for (int i = 3; i <= 6; i++)
-  //{
-  //  pinMode(i, OUTPUT);
-  //  digitalWrite(i, HIGH);
-  //}
-  // end temp ben
 
   // Serial port initialization
   Serial.begin(baud_rate);
@@ -243,4 +239,3 @@ void twitch(int count)
     delay (200);
   }
 }
-

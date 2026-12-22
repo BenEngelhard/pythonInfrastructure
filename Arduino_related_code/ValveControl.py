@@ -6,8 +6,9 @@ else:
 import time
 
 class ValveControl:
-    def __init__(self, channel):
+    def __init__(self, channel, active_high=True):
         self.channel = channel
+        self.active_high = active_high
         self.CloseValve()
         self.starttime = 0
         self.duration = 0
@@ -17,11 +18,17 @@ class ValveControl:
         if duration > 0:
             self.starttime = time.time()
             self.duration = duration
-            Arduino.DigitalLowPulse(self.channel, int(duration * 1000))  # Start Low pulse, time is converted to mSec
+            if self.active_high:
+                Arduino.DigitalHighPulse(self.channel, int(duration * 1000))  # Start high pulse, time is converted to mSec
+            else:
+                Arduino.DigitalLowPulse(self.channel, int(duration * 1000))  # Start Low pulse, time is converted to mSec
             self.valveopen = True
 
     def CloseValve(self):
-        Arduino.DigitalHigh(self.channel)  # Set the pin high
+        if self.active_high:
+            Arduino.DigitalLow(self.channel)  # Set the pin high
+        else:
+            Arduino.DigitalHigh(self.channel)  # Set the pin high
         self.valveopen = False
 
     def IsValveOpen(self):

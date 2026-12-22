@@ -4,20 +4,20 @@ import cv2
 from infrastructure.Video_analyser_code.VideoWriter import VideoWriter
 from infrastructure.Video_analyser_code.VideoMouseDetectorMOD import VideoMouseDetectorMOD
 from infrastructure.Video_analyser_code.VimbaCameraController import VimbaCameraController
+from infrastructure.Video_analyser_code.LiveVideoDisplay import LiveVideoDisplay
 import infrastructure.Data_analysis.FileUtilities as fUtile
 import infrastructure.Data_analysis.CodeProfiler as Profiler
 
 class Video_Analyzer:
-    def __init__(self):
+    def __init__(self, regions, frame_rate=100):
         # Initialize the Vimba SDK and VideoAnalyzer
-        self.video_file_loc=fUtile.get_file_path(0) + '_video.avi'
-        self.video_writer = VideoWriter(output_file=self.video_file_loc)
-        self.cam = VimbaCameraController()
-        self.regions = self.define_regions()
+        self.video_file_loc=fUtile.get_file_path(0) + '_video.mp4'
+        self.video_writer = VideoWriter(output_file=self.video_file_loc, fps=frame_rate)
+        self.cam = VimbaCameraController(frame_rate)
+        self.regions = regions
         self.trial_start_time = 0
         self.trial_end_time = None  # Initialize end time
-
-        cv2.namedWindow('MouseCam', cv2.WINDOW_NORMAL)
+        self.mouse_window = LiveVideoDisplay(window_name="MouseCam", wait_ms=30)
         self.mouse_detector = [VideoMouseDetectorMOD() for _ in range(len(self.regions))]
 
     def start_video(self):
@@ -26,18 +26,6 @@ class Video_Analyzer:
 
     def get_dropped_frames(self):
         return self.cam.get_dropped_frames()
-
-    def define_regions(self):
-        # Define the regions of interest (ROI) for each mouse and their specific zones
-        regions = {
-            'm1_c': [(485, 145), (515, 215)],  # Mouse 2 Cooperate Zone (Top Left)
-            'm1_cen': [(355, 290), (410, 335)],  # Mouse 2 Center Zone (Center Left)
-            'm1_d': [(485, 410), (515, 480)],  # Mouse 2 Defect Zone (Bottom Left)
-            'm2_c': [(540, 145), (570, 215)],  # Mouse 1 Cooperate Zone (Top Right)
-            'm2_cen': [(635, 290), (690, 335)],  # Mouse 1 Center Zone (Center Right)
-            'm2_d': [(540, 410), (570, 480)],  # Adjusted Mouse 1 Defect Zone (Bottom Right)
-        }
-        return regions
 
     def format_time(self,seconds):
         # Helper function to format seconds into H:M:S format
@@ -107,9 +95,7 @@ class Video_Analyzer:
             frame_image = self.draw_regions(frame_image, zone_activation)
             cv2.putText(frame_image, f"Since Start: {self.format_time(time_since_trial_start)}", (10, 70),
                         cv2.FONT_HERSHEY_SIMPLEX, 1, (255, 255, 255), 2)
-
-            cv2.imshow('MouseCam', frame_image)
-            #cv2.waitKey(1)  # allow imshow() to manage the window. -> Looks like TK is covering for it.
+            self.mouse_window.try_submit_frame(frame_image)
             Profiler.ExitFunction('CV2 show image')
             self.cam.free_frame(frame)   #return the buffer to the camera controller
 
@@ -125,5 +111,5 @@ class Video_Analyzer:
         # Close the video writer and any other resources
         self.cam.close_resources()
         self.video_writer.close()
-        cv2.destroyAllWindows()
+        self.mouse_window.close()
 

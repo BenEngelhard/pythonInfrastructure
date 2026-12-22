@@ -11,7 +11,11 @@ from infrastructure.Video_analyser_code.VimbaCameraController import VimbaCamera
 
 class ConfigureDetectionRegions:
     def __init__(self, roi_name_list):
-        ctypes.windll.shcore.SetProcessDpiAwareness(1) # disable window scaling
+        #ctypes.windll.shcore.SetProcessDpiAwareness(1) # disable window scaling
+        # change window DPI so that ROI coordinates are equal mouse coordinates and camera frame
+        self.user32 = ctypes.windll.user32
+        self.old_dpi_context = self.user32.SetThreadDpiAwarenessContext(ctypes.c_void_p(-2))
+
         self.window = tk.Tk()
         self.window.title("Mouse Detection Regions")
         self.window.geometry("978x760")
@@ -56,7 +60,7 @@ class ConfigureDetectionRegions:
                 x0, y0, x1, y1 = self.video_canvas.coords(rect_id)
                 x0, x1 = sorted((x0, x1))
                 y0, y1 = sorted((y0, y1))
-                detection_regions[name] = [int(x0), int(y0), int(x1), int(y1)]
+                detection_regions[name] = [(int(x0), int(y0)), (int(x1), int(y1))]
             else:
                 missing_region = True
                 messagebox.showerror("Error", f'{name} is undefined')
@@ -228,7 +232,7 @@ class ConfigureDetectionRegions:
             det_regions = fUtile.load_detection_regions()
             if det_regions is not None:
                 for name in det_regions:
-                    x0, y0, x1, y1 = det_regions[name]
+                    (x0, y0), (x1, y1) = det_regions[name]
                     self.canvas_rects[name] = self.video_canvas.create_rectangle(x0, y0, x1, y1, outline="white", width=2)
                     self.canvas_texts[name] = self.video_canvas.create_text(x0, y0 - 5, text=name, font=("Arial", 12), anchor="sw", fill="white")
                     self.save_conf_bt.config(state="normal")
@@ -237,3 +241,7 @@ class ConfigureDetectionRegions:
                 if answer:
                     self.save_conf_bt.config(state="normal")
         self.window.mainloop()
+
+        # Configuration done, release & restore
+        self.cam.close_resources()
+        self.user32.SetThreadDpiAwarenessContext(self.old_dpi_context)

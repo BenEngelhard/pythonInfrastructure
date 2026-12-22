@@ -68,7 +68,7 @@ def monitor_flow():
 
 # Main program
 # Initialize the ArduinoDigital object
-comport = "COM11"
+comport = "COM6"
 arduino = openComPort(comport)
 
 # Setting up the Tkinter window
