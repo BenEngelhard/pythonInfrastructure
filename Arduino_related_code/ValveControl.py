@@ -6,9 +6,9 @@ else:
 import time
 
 class ValveControl:
-    def __init__(self, channel):
+    def __init__(self, channel, active_high=True):
         self.channel = channel
-        self.active_high = True
+        self.active_high = active_high
         self.CloseValve()
         self.starttime = 0
         self.duration = 0

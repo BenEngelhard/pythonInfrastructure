@@ -15,7 +15,7 @@ def openComPort(portname):
         comport = serial.Serial(portname,9600, write_timeout=1)
 
         print(f'Arduino Channel open on Com Port: {portname}')
-        time.sleep(3)
+        time.sleep(3)  # Give Arduino time to reset after com port is opened.
     else:
         print(f'Arduino Channel is already open - no action was taken.')
 
